@@ -399,14 +399,43 @@ export const generateRepurposingIdeas = async (file: File, context: string, apiK
 };
 
 
-export const generateQuotes = async (category: QuoteCategory, apiKey: string): Promise<string[]> => {
+export const generateQuotes = async (settings: {
+    category: string;
+    style: string;
+    tone: string;
+    language: string;
+    customTopic?: string;
+    includeAuthor: boolean;
+}, apiKey: string): Promise<any[]> => {
     if (!apiKey) {
         throw new Error("API Key Gemini diperlukan.");
     }
     const ai = new GoogleGenAI({ apiKey });
 
     try {
-        const prompt = `Anda adalah seorang penulis dan filsuf yang mendalam. Buat 4 kutipan unik, singkat, dan kuat dalam Bahasa Indonesia dengan tema "${category}". Kutipan harus terasa orisinal, menggugah pikiran, dan cocok untuk media sosial. Format hasilnya sebagai array JSON dari string.`;
+        const languageText = settings.language === 'indonesian' ? 'Bahasa Indonesia' : 'English';
+        const topicText = settings.customTopic ? ` dengan topik khusus "${settings.customTopic}"` : '';
+        
+        const prompt = `Anda adalah seorang penulis dan filsuf yang mendalam. Buat 4 kutipan unik, singkat, dan kuat dalam ${languageText} dengan tema "${settings.category}"${topicText}. 
+
+Kutipan harus:
+- Ditulis dalam ${languageText}
+- Gaya: ${settings.style}
+- Nada: ${settings.tone}
+- Terasa orisinal, menggugah pikiran, dan cocok untuk media sosial
+- ${settings.includeAuthor ? 'SELALU gunakan nama penulis "vdmax" untuk semua kutipan' : 'Tanpa nama penulis'}
+
+Format hasilnya sebagai array JSON dengan struktur:
+{
+  "quotes": [
+    {
+      "quote": "teks kutipan",
+      "author": "nama penulis (jika includeAuthor true)",
+      "category": "${settings.category}",
+      "tone": "${settings.tone}"
+    }
+  ]
+}`;
 
         const response = await ai.models.generateContent({
             model: 'gemini-2.5-flash',
@@ -418,7 +447,16 @@ export const generateQuotes = async (category: QuoteCategory, apiKey: string): P
                     properties: {
                         quotes: {
                             type: Type.ARRAY,
-                            items: { type: Type.STRING }
+                            items: {
+                                type: Type.OBJECT,
+                                properties: {
+                                    quote: { type: Type.STRING },
+                                    author: { type: Type.STRING },
+                                    category: { type: Type.STRING },
+                                    tone: { type: Type.STRING }
+                                },
+                                required: ["quote", "category", "tone"]
+                            }
                         }
                     },
                     required: ["quotes"]
@@ -714,7 +752,7 @@ Berikan hanya terjemahan saja tanpa penjelasan tambahan.`;
     throw new Error("Gagal menerjemahkan teks setelah beberapa percobaan. Silakan periksa konsol.");
 };
 
-export const generateTextForImage = async (category: TextImageCategory, apiKey: string): Promise<string[]> => {
+export const generateTextForImage = async (category: string, apiKey: string): Promise<string[]> => {
     if (!apiKey) {
         throw new Error("API Key Gemini diperlukan.");
     }
@@ -1567,9 +1605,9 @@ export const generateSpiritualContent = async (
         };
 
         const lengthDescriptions = {
-            'short': '150-250 kata, 2-3 paragraf',
-            'medium': '300-500 kata, 4-6 paragraf',
-            'long': '600-1000 kata, 7-10 paragraf'
+            'short': '2-3 kalimat singkat (30-50 kata)',
+            'medium': '3-4 kalimat (50-80 kata)',
+            'long': '4-5 kalimat (80-120 kata)'
         };
 
         const audienceDescriptions = {
@@ -1585,22 +1623,70 @@ export const generateSpiritualContent = async (
         const lengthDesc = lengthDescriptions[settings.length];
         const audienceDesc = audienceDescriptions[settings.targetAudience];
 
-        let prompt = `Anda adalah seorang penulis konten spiritual yang sangat berbakat dan mendalam. Buat konten spiritual yang sangat emosional dan menyentuh hati dalam Bahasa Indonesia.
+        // Generate different content approaches for variety
+        const contentApproaches = [
+            'personal story approach - cerita pribadi yang emosional dengan awalan yang bervariasi',
+            'reflective approach - renungan mendalam tentang kehidupan dengan gaya berbeda',
+            'grateful approach - ungkapan syukur dan penghargaan dengan variasi kalimat',
+            'hopeful approach - pesan harapan dan motivasi dengan gaya unik',
+            'sacrificial approach - tentang pengorbanan dan cinta dengan perspektif berbeda',
+            'wisdom approach - nasihat bijak dari pengalaman dengan variasi kata',
+            'family approach - tentang ikatan keluarga dan cinta dengan gaya beragam',
+            'struggle approach - tentang perjuangan dan ketabahan dengan awalan berbeda'
+        ];
+
+        // Select random approach for variety
+        const randomApproach = contentApproaches[Math.floor(Math.random() * contentApproaches.length)];
+
+        let prompt = `Anda adalah seorang content creator viral di TikTok/Instagram. Buat konten spiritual yang SANGAT SINGKAT dan emosional dalam Bahasa Indonesia.
 
 TEMA: ${themeDesc}
 MOOD: ${moodDesc}
 PANJANG: ${lengthDesc}
 AUDIENS: ${audienceDesc}
+PENDEKATAN: ${randomApproach}
 
-PERSYARATAN KONTEN:
-1. Buat konten yang sangat panjang dan mendalam (${lengthDesc})
-2. Gunakan bahasa yang emosional, menyentuh hati, dan mudah dipahami
-3. Sertakan elemen personal dan relatable
-4. Gunakan gaya penulisan seperti cerita kehidupan di media sosial
-5. Buat konten yang bisa membuat pembaca terharu dan terinspirasi
-6. Gunakan paragraf pendek untuk kemudahan membaca di media sosial
-7. Sertakan emosi yang kuat dan autentik
-8. Buat konten yang bisa viral dan dibagikan`;
+PERSYARATAN KONTEN (WAJIB DIIKUTI):
+1. MAKSIMAL 3-4 kalimat saja (seperti contoh di TikTok)
+2. Setiap kalimat maksimal 15-20 kata
+3. Gunakan bahasa yang emosional dan menyentuh hati
+4. Mulai dengan kalimat yang kuat dan personal
+5. Akhiri dengan pesan yang menginspirasi
+6. Gunakan "Aku", "Kita", atau "Saya" untuk personal touch
+7. Buat konten yang bisa dibaca dalam 15 detik
+8. FOKUS pada 1 pesan utama yang kuat
+9. Gunakan gaya seperti cerita kehidupan viral di media sosial
+10. Buat konten yang UNIK dan BERBEDA dari yang biasa
+11. VARIASI AWALAN: Jangan selalu mulai dengan "Aku kira" - gunakan variasi awalan yang berbeda
+
+CONTOH AWALAN YANG BERAGAM:
+- "Dulu, aku pikir..." / "Dulu, aku kira..."
+- "Hidupku berubah ketika..." / "Semuanya berubah saat..."
+- "Ternyata, cinta itu..." / "Ternyata, hidup itu..."
+- "Setiap hari, aku..." / "Hari ini, aku..."
+- "Kadang, aku bertanya..." / "Sering, aku merenung..."
+- "Bukan tentang..." / "Bukan sekedar..."
+- "Ketika kau hadir..." / "Saat kau ada..."
+- "Dunia ini..." / "Hidup ini..."
+- "Aku belajar..." / "Aku sadar..."
+- "Cinta sejati..." / "Pengorbanan tulus..."
+
+CONTOH FORMAT YANG DIINGINKAN:
+"Aku kira melahirkan itu udah yang paling sakit, ternyata melihat anak yang aku lahirkan sakit jauh lebih menyakitkan. Ya Allah, seandainya ada dosaku yang menghambat kesehatan anakku, tolong ampuni aku ya Allah. Hidupku memang tidak begitu baik tapi bagaimanapun sebagai seorang ibu, aku tetap ingin yang terbaik untuk anakku."
+
+CONTOH LAIN DENGAN AWALAN BERBEDA:
+"Duniaku kini adalah senyummu. Aku kira seluruh duniaku adalah milikku, sampai aku sadar, duniaku kini adalah senyummu. Setiap lelah dan air mata tak terasa, asalkan engkau tumbuh kuat dan bahagia. Ya Allah, lindungilah buah hatiku, berilah dia kekuatan dan cahaya dalam hidupnya."
+
+CONTOH LAIN:
+"Ternyata, cinta orang tua itu tak terbatas. Setiap tetes keringat mereka adalah doa tulus untuk kebahagiaanku. Ya Allah, jadikanlah aku penyejuk hati mereka, karena ridha-Mu ada pada ridha orang tua."
+
+HASIL HARUS:
+- Singkat dan padat
+- Emosional dan menyentuh hati
+- Mudah dibaca dan dipahami
+- Sesuai dengan gaya TikTok/Instagram viral
+- UNIK dan BERBEDA dari konten biasa
+- VARIASI AWALAN yang beragam, tidak monoton`;
 
         if (settings.includeReligiousText) {
             prompt += `
@@ -1615,13 +1701,15 @@ PERSYARATAN KONTEN:
 
         prompt += `
 
-CONTOH GAYA PENULISAN:
+CONTOH GAYA PENULISAN (seperti di TikTok/Instagram):
 - Mulai dengan kalimat yang kuat dan emosional
 - Gunakan "Aku", "Kita", atau "Saya" untuk personal touch
 - Sertakan detail emosional dan pengalaman pribadi
 - Akhiri dengan pesan yang menginspirasi atau mengharukan
-- Gunakan paragraf pendek (1-3 kalimat per paragraf)
+- Gunakan paragraf SANGAT PENDEK (1-2 kalimat per paragraf)
 - Sertakan emoji atau simbol yang relevan jika perlu
+- Buat konten yang bisa dibaca dalam 30 detik
+- Fokus pada 1 pesan utama yang kuat
 
 HASHTAG:
 - Gunakan hashtag yang relevan dengan tema spiritual dan kehidupan
@@ -1660,6 +1748,97 @@ Format hasil sebagai JSON sesuai dengan skema yang disediakan.`;
     } catch (error) {
         console.error("Error generating spiritual content:", error);
         throw new Error("Gagal menghasilkan konten spiritual. Silakan periksa konsol.");
+    }
+};
+
+export const generateSpiritualImage = async (
+    content: SpiritualContent,
+    apiKey: string
+): Promise<string> => {
+    if (!apiKey) {
+        throw new Error("API Key Gemini diperlukan.");
+    }
+    const ai = new GoogleGenAI({ apiKey });
+
+    try {
+        // Generate different image themes for variety - Indonesian people
+        const imageThemes = [
+            'Indonesian mother and child in emotional embrace, warm lighting, intimate moment, traditional Indonesian family setting',
+            'Indonesian father working hard for family, determined expression, warm atmosphere, Indonesian home environment',
+            'Indonesian person praying or in contemplation, peaceful setting, soft natural light, Indonesian mosque or home',
+            'Indonesian family moments with warm lighting, genuine emotions, authentic connection, traditional Indonesian household',
+            'Indonesian elderly person with wisdom, gentle expression, warm golden hour lighting, traditional Indonesian clothing',
+            'Indonesian young person facing challenges, hopeful expression, inspiring atmosphere, Indonesian urban setting',
+            'Indonesian couple supporting each other, emotional bond, soft romantic lighting, Indonesian family context',
+            'Indonesian child learning from parent, teaching moment, warm educational atmosphere, Indonesian home setting'
+        ];
+
+        // Select random theme for variety
+        const randomTheme = imageThemes[Math.floor(Math.random() * imageThemes.length)];
+
+        const prompt = `Create a vertical social media image (9:16 aspect ratio) for spiritual content with these specifications:
+
+CONTENT THEME: ${content.theme}
+MOOD: ${content.mood}
+SPECIFIC SCENE: ${randomTheme}
+
+CRITICAL IMAGE REQUIREMENTS:
+1. Format: 9:16 vertical (TikTok/Instagram Stories)
+2. Style: Realistic, emotional, and heartwarming photography
+3. Composition: Clean image that fills the entire frame
+4. NO TEXT OVERLAY: Image must be completely clean without any text, words, or written content
+5. Colors: Soft, warm, and emotional tones (beiges, soft blues, warm whites, gentle pastels)
+6. Background: Blurred or soft focus background with bokeh effect
+7. Focus: Single main subject that supports the spiritual message
+
+INDONESIAN CULTURAL SPECIFICATIONS:
+- People must be Indonesian (Southeast Asian features, Indonesian facial characteristics)
+- Traditional Indonesian clothing or modern Indonesian style
+- Indonesian home environment, mosque, or Indonesian urban setting
+- Warm, tropical lighting typical of Indonesia
+- Indonesian family dynamics and cultural context
+- Authentic Indonesian expressions and emotions
+
+TECHNICAL SPECIFICATIONS:
+- High quality, realistic photography style
+- Professional composition with rule of thirds
+- Soft, natural lighting (golden hour or warm indoor lighting)
+- Emotional expressions and genuine moments
+- Intimate, personal atmosphere
+- Clean, uncluttered composition
+- NO text, words, or written content anywhere in the image
+- Image should be ready for text overlay to be added separately
+
+STYLE EXAMPLES (Indonesian context):
+- Close-up of Indonesian hands holding (parent and child, couple, etc.)
+- Profile shot of Indonesian person in contemplation
+- Indonesian family moment with warm lighting
+- Indonesian person working with determination
+- Indonesian elderly person with wisdom and grace
+- Indonesian young person with hope and determination
+
+Create a detailed prompt in English for AI image generator that will produce a clean, text-free, emotional image featuring Indonesian people and cultural context.`;
+
+        const response = await ai.models.generateImages({
+            model: 'imagen-4.0-generate-001',
+            prompt: prompt,
+            config: {
+                numberOfImages: 1,
+                outputMimeType: 'image/png',
+                aspectRatio: '9:16',
+            },
+        });
+
+        if (!response.generatedImages || response.generatedImages.length === 0) {
+            throw new Error("AI tidak mengembalikan gambar.");
+        }
+
+        const base64ImageBytes: string = response.generatedImages[0].image.imageBytes;
+        return `data:image/png;base64,${base64ImageBytes}`;
+
+    } catch (error) {
+        console.error("Error generating spiritual image:", error);
+        throw new Error("Gagal menghasilkan gambar spiritual. Silakan periksa konsol.");
     }
 };
 

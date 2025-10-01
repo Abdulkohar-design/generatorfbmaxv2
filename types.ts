@@ -45,7 +45,7 @@ export type QuoteCategory = 'Inspirasi' | 'Cinta' | 'Motivasi' | 'Humor' | 'Renu
 
 export type TextCategory = 'Motivasi' | 'Bisnis' | 'Pendidikan' | 'Kesehatan' | 'Teknologi' | 'Seni & Kreativitas' | 'Hubungan' | 'Kehidupan Sehari-hari' | 'Inspirasi' | 'Humor' | 'Renungan' | 'Karir' | 'Keuangan' | 'Lingkungan' | 'Sosial' | 'Olahraga';
 
-export type TextImageCategory = 'Motivasi' | 'Inspirasi' | 'Humor' | 'Cinta' | 'Kehidupan' | 'Kesuksesan' | 'Persahabatan' | 'Bijak' | 'Renungan' | 'Motivasi Karier' | 'Kesehatan Mental' | 'Lingkungan' | 'Sosial' | 'Teknologi' | 'Bisnis' | 'Pendidikan';
+export type TextImageCategory = 'quote' | 'motivation' | 'announcement' | 'promotion' | 'event' | 'tutorial' | 'story' | 'fact';
 
 export interface GeneratedText {
   english: string;
@@ -159,6 +159,7 @@ export interface SpiritualContent {
   includeReligiousText: boolean;
   religiousText?: string;
   hashtags: string[];
+  imageUrl?: string;
   createdAt: string;
 }
 

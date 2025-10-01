@@ -1,6 +1,5 @@
 import React, { useState, useRef } from 'react';
 import { FileUpload } from './FileUpload';
-import { ApiKeyNotice } from './ApiKeyNotice';
 import { generateUGCProductImages, generateUGCProductVideo, autoCropProduct } from '../services/geminiService';
 import type {
   ProductCategory,
@@ -460,7 +459,10 @@ export const UGCProductGenerator: React.FC<UGCProductGeneratorProps> = ({ apiKey
         <div className="space-y-6">
           {/* Product Upload */}
           <div className="bg-white dark:bg-slate-800/50 p-6 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700/50">
-            <h3 className="text-xl font-semibold mb-4">1. Upload Produk</h3>
+            <h3 className="text-lg font-semibold mb-3 flex items-center gap-2">
+              <span className="text-xl">📤</span>
+              Upload Produk
+            </h3>
             <div className="space-y-4">
               <div>
                 <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
@@ -494,7 +496,10 @@ export const UGCProductGenerator: React.FC<UGCProductGeneratorProps> = ({ apiKey
 
           {/* Settings */}
           <div className="bg-white dark:bg-slate-800/50 p-6 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700/50">
-            <h3 className="text-xl font-semibold mb-4">2. Pengaturan Konten</h3>
+            <h3 className="text-lg font-semibold mb-3 flex items-center gap-2">
+              <span className="text-xl">⚙️</span>
+              Pengaturan Konten
+            </h3>
             <div className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <div>
@@ -595,30 +600,30 @@ export const UGCProductGenerator: React.FC<UGCProductGeneratorProps> = ({ apiKey
 
           {/* Vibe Selection */}
           <div className="bg-white dark:bg-slate-800/50 p-6 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700/50">
-            <h3 className="text-xl font-semibold mb-4">3. Pilih Vibe/Latar</h3>
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            <h3 className="text-lg font-semibold mb-3 flex items-center gap-2">
+              <span className="text-2xl">🎨</span>
+              Pilih Vibe/Latar
+            </h3>
+            <select
+              value={settings.selectedVibe}
+              onChange={(e) => setSettings({...settings, selectedVibe: e.target.value})}
+              className="w-full p-3 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100 focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+            >
               {filteredVibes.map((vibe) => (
-                <button
-                  key={vibe.id}
-                  onClick={() => setSettings({...settings, selectedVibe: vibe.id})}
-                  className={`p-3 rounded-lg border-2 transition-all ${
-                    settings.selectedVibe === vibe.id
-                      ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-900/30'
-                      : 'border-slate-200 dark:border-slate-600 hover:border-indigo-300'
-                  }`}
-                >
-                  <div className="text-2xl mb-1">{vibe.preview}</div>
-                  <div className="text-sm font-medium">{vibe.name}</div>
-                  <div className="text-xs text-slate-500 mt-1">{vibe.description}</div>
-                </button>
+                <option key={vibe.id} value={vibe.id}>
+                  {vibe.preview} {vibe.name} - {vibe.description}
+                </option>
               ))}
-            </div>
+            </select>
           </div>
 
           {/* Advanced Settings */}
           <div className="bg-white dark:bg-slate-800/50 p-6 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700/50">
             <div className="flex items-center justify-between mb-4">
-              <h3 className="text-xl font-semibold">4. Pengaturan Lanjutan</h3>
+              <h3 className="text-lg font-semibold flex items-center gap-2">
+                <span className="text-xl">⚙️</span>
+                Pengaturan Lanjutan
+              </h3>
               <button
                 onClick={() => setShowAdvanced(!showAdvanced)}
                 className="text-sm text-indigo-600 hover:text-indigo-700 dark:text-indigo-400"
@@ -819,7 +824,6 @@ export const UGCProductGenerator: React.FC<UGCProductGeneratorProps> = ({ apiKey
                 )}
               </button>
 
-              {!apiKey && <ApiKeyNotice className="text-xs mt-2 text-center" message="Masukkan API Key Gemini untuk menggunakan fitur AI generation." />}
 
               {apiKey && productFile && productName.trim() && (
                 <div className="text-xs text-green-600 dark:text-green-400 text-center">
